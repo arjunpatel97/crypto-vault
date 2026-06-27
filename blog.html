@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Blog - Sentinel Cryptographic Vault</title>
+  <meta name="description" content="Technical project submission blog detailing the architecture, cryptography theory, and operations of the Sentinel Vault.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet (shared styles) -->
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Custom overrides specifically for the blog layout to make it look like a premium article */
+    .blog-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+    
+    .blog-header {
+      text-align: center;
+      margin-bottom: 4rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 3rem;
+    }
+    
+    .blog-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(157, 78, 221, 0.15));
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    
+    .blog-header h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--text-primary), #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .blog-meta {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    
+    .blog-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .blog-content {
+      line-height: 1.8;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+    
+    .blog-content p {
+      margin-bottom: 1.8rem;
+    }
+    
+    .blog-content h2 {
+      font-size: 1.8rem;
+      margin-top: 3.5rem;
+      margin-bottom: 1.2rem;
+      color: var(--text-primary);
+      border-left: 4px solid var(--accent-cyan);
+      padding-left: 1rem;
+    }
+    
+    .blog-content h3 {
+      font-size: 1.3rem;
+      margin-top: 2.2rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+    
+    .featured-action {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.05), rgba(157, 78, 221, 0.05));
+      border: 1px dashed var(--border-color-focus);
+      border-radius: var(--border-radius-lg);
+      padding: 3rem 2rem;
+      text-align: center;
+      margin: 3rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    
+    .featured-action h3 {
+      margin: 0 !important;
+      font-size: 1.5rem !important;
+    }
+
+    .featured-action p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    
+    .tech-stack-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.8rem;
+    }
+    
+    .tag {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .architecture-diagram {
+      background-color: rgba(3, 7, 18, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      padding: 2rem;
+      margin: 2rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--accent-emerald);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .back-nav {
+      margin-bottom: 2rem;
+    }
+
+    .back-link {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition-fast);
+    }
+
+    .back-link:hover {
+      transform: translateX(-4px);
+    }
+
+    .submission-box {
+      border: 1px solid var(--accent-amber);
+      background-color: rgba(255, 179, 0, 0.04);
+      padding: 1.5rem;
+      border-radius: var(--border-radius-md);
+      margin: 2rem 0;
+    }
+
+    .submission-box h4 {
+      color: var(--accent-amber);
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .submission-box ul {
+      margin-left: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .submission-box li {
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body class="dark-theme" style="overflow-y: auto;">
+
+  <div class="blog-container">
+    
+    <!-- Back to App Navigation -->
+    <div class="back-nav">
+      <a href="index.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Go to Live App</span>
+      </a>
+    </div>
+
+    <!-- Blog Header -->
+    <header class="blog-header">
+      <div class="blog-badge">Project Showcase</div>
+      <h1>Sentinel Cryptographic Vault:<br>Local Hashing & Encryption Suite</h1>
+      
+      <div class="blog-meta">
+        <span><i class="fa-regular fa-calendar"></i> June 2026</span>
+        <span><i class="fa-regular fa-user"></i> Student Project Submission</span>
+        <span><i class="fa-solid fa-code"></i> HTML5 / CSS3 / Vanilla JS</span>
+      </div>
+    </header>
+
+    <!-- Blog Content -->
+    <article class="blog-content">
+      
+      <div class="submission-box">
+        <h4><i class="fa-solid fa-graduation-cap"></i> Evaluator / Teacher Quick-Start</h4>
+        <p>Dear Sir, welcome to the project repository. To evaluate the project immediately:</p>
+        <ul>
+          <li><strong>Live App:</strong> Click the <a href="index.html" style="color: var(--accent-cyan);">Launch App</a> button below or the link in the top left corner.</li>
+          <li><strong>Privacy Check:</strong> The app works 100% locally in-browser. Feel free to disconnect from the internet or open the browser dev console (F12) to verify no data packets leave the browser.</li>
+          <li><strong>Key Technical Highlight:</strong> The hash cracker uses multi-threaded browser <strong>Web Workers</strong> so that background password checking doesn't freeze the user interface.</li>
+        </ul>
+      </div>
+
+      <p>In modern computer security, secure data storage and transit depend on two fundamental mathematical branches: <strong>One-Way Hashing</strong> and <strong>Two-Way Encryption</strong>. This project, titled <strong>Sentinel Cryptographic Vault</strong>, is a premium client-side suite designed to demonstrate and implement these core concepts in an accessible, highly visual, and completely secure local web application.</p>
+
+      <div class="featured-action">
+        <div class="logo-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3>Ready to Test the Security Suite?</h3>
+        <p>Launch the Sentinel Cryptographic Vault to generate hashes, run security audits, and encrypt files.</p>
+        <a href="index.html" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> Launch Cryptographic Vault</a>
+      </div>
+
+      <h2>The Technical Challenge: Hashing vs. Encryption</h2>
+      <p>One of the most common points of confusion in basic cryptography is the distinction between a hash and an encryption cipher. This application addresses this by providing dedicated dashboards for both concepts.</p>
+      
+      <h3>1. One-Way Hashing (Digital Fingerprints)</h3>
+      <p>A cryptographic hash function takes an input of any size and maps it to a fixed-size string of bytes. This operation is <strong>one-way (irreversible)</strong>. It is mathematically impossible to retrieve the original plaintext directly from the output hash. Popular hashes implemented in the project include SHA-256 and SHA-512 (modern standards) alongside MD5 and SHA-1 (retained for legacy demonstration).</p>
+
+      <h3>2. Two-Way Encryption (Symmetric Ciphers)</h3>
+      <p>Unlike hashing, symmetric encryption is <strong>two-way (reversible)</strong>. It uses a secret key/passphrase to scramble plaintext into ciphertext, and the exact same key can be used to restore the original plaintext. The project implements <strong>AES-256 (Advanced Encryption Standard)</strong>, the global standard used by banks and governments to protect confidential documents.</p>
+
+      <h2>Core Features of the Sentinel Vault</h2>
+      
+      <h3>🔐 Real-Time Hash Generator & HMAC Engine</h3>
+      <p>Users can type text and observe computed hashes instantly. The application supports standard outputs (Hexadecimal and Base64 formats), input character counting, and <strong>Shannon Entropy</strong> calculation. The entropy analyzer measures the randomness of the input string in bits. Additionally, the suite supports <strong>HMAC (Keyed-Hash Message Authentication Code)</strong>, which uses a secret cryptographic key to verify both data integrity and authenticity.</p>
+
+      <h3>💻 Web Worker-Powered Hash Cracker ("Decrypter")</h3>
+      <p>Since hashes cannot be decrypted mathematically, recovery of hashed passwords requires a search attack. The Sentinel Vault implements a <strong>dictionary lookup</strong> and a <strong>brute-force character scanner</strong>. To prevent the browser window from freezing during heavy cryptographic computations (which would occur if hashing millions of passwords on the main thread), the cracking engine is offloaded to a background browser <strong>Web Worker thread</strong>.</p>
+      
+      <h3>📁 Password-Protected AES-256 File Encrypter</h3>
+      <p>The app enables users to securely encrypt raw text or files (such as images, documents, or archives). Files are read using the HTML5 <code>FileReader</code> API, converted to Base64 representation in memory, encrypted using AES-256 with the user's password, and packaged as a local download named <code>filename.ext.enc</code>. Decrypting the <code>.enc</code> file with the correct password extracts the Base64 structure, reconstructs the original file name, determines the MIME type, and provides a download of the original file, completely serverless.</p>
+
+      <h2>Software Architecture & Libraries</h2>
+      <p>The application is designed to be lightweight, modular, and dependency-conscious. It utilizes standard web technologies:</p>
+      
+      <div class="tech-stack-tags">
+        <span class="tag">HTML5 Canvas/API</span>
+        <span class="tag">CSS3 (Glassmorphism & Flexbox)</span>
+        <span class="tag">Vanilla ES6 JavaScript</span>
+        <span class="tag">Web Workers API</span>
+        <span class="tag">CryptoJS (Secure Algorithms Library)</span>
+        <span class="tag">FontAwesome (UI Icons)</span>
+      </div>
+
+      <div class="architecture-diagram">
++-------------------------------------------------------------+
+|                     browser front-end                       |
+|         index.html + styles.css + app.js (UI Thread)        |
++------------------------------+------------------------------+
+                               |
+            (Symmetric Ciphers | Hashing & FileReader)
+                               v
+                     +-------------------+
+                     | CryptoJS Library  |
+                     +-------------------+
+                               |
+             (Heavy Cracking   | postMessage() / Blob URL)
+             computation)      v
+            +------------------------------------+
+            |           Web Worker               |
+            |     (Runs background thread)       |
+            |    brute-force / dictionary search |
+            +------------------------------------+</div>
+
+      <h2>Conclusion & Key Takeaways</h2>
+      <p>The Sentinel Cryptographic Vault is a comprehensive showcase of modern browser capabilities. By utilizing JavaScript Web Workers, FileReaders, and cryptographic standards like AES-256, it demonstrates that complex, secure, high-performance cryptographic operations can be executed entirely client-side. This architecture ensures complete data privacy for the user since no confidential information or files are ever transmitted over the network.</p>
+
+    </article>
+
+    <!-- Blog Footer -->
+    <footer style="margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+      <p>Sentinel Cryptographic Vault Project Submission © 2026. Built with security and privacy in mind.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

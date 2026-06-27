@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel Cryptographic Vault - Secure Hash & Cipher Suite</title>
+  <meta name="description" content="A premium client-side cryptographic utility featuring real-time hashing, a multi-threaded hash cracker, and password-protected AES-256 symmetric file encryption.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- CryptoJS Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="logo-text">
+          <span class="brand-title">SENTINEL</span>
+          <span class="brand-subtitle">Crypto Vault</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard-tab">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="hash-generator-tab">
+          <i class="fa-solid fa-hashtag"></i>
+          <span>Hash Generator</span>
+        </button>
+        <button class="nav-item" data-tab="hash-cracker-tab">
+          <i class="fa-solid fa-unlock-keyhole"></i>
+          <span>Hash Cracker</span>
+        </button>
+        <button class="nav-item" data-tab="symmetric-cipher-tab">
+          <i class="fa-solid fa-key"></i>
+          <span>Symmetric Cipher</span>
+        </button>
+        <a href="blog.html" class="nav-item" style="text-decoration: none; display: flex; align-items: center;">
+          <i class="fa-regular fa-file-lines text-purple"></i>
+          <span style="color: var(--text-secondary);">Project Blog</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="theme-toggle-container">
+          <i class="fa-solid fa-moon"></i>
+          <span>Dark Mode</span>
+          <label class="switch">
+            <input type="checkbox" id="theme-switch" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div class="security-status">
+          <i class="fa-solid fa-circle-check text-success"></i>
+          <span>100% Client-Side</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- DASHBOARD TAB -->
+      <section id="dashboard-tab" class="tab-panel active">
+        <div class="welcome-header">
+          <h1>Cryptographic Control Panel</h1>
+          <p class="subtitle">Secure, local-only hashing, decryption simulation, and data encryption operations.</p>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Quick Status Cards -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <h3>One-Way Hashing</h3>
+              <i class="fa-solid fa-fingerprint text-cyan"></i>
+            </div>
+            <p>Generate secure, irreversible digital fingerprints of text or files. Features live recalculations using SHA-256, SHA-512, MD5, and more.</p>
+            <button class="btn btn-secondary nav-trigger" data-tab="hash-generator-tab">Generate Hash</button>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <h3>Hash Cracking</h3>
+              <i class="fa-solid fa-terminal text-purple"></i>
+            </div>
+            <p>Simulate security audits of passwords via dictionary and brute-force hash recovery. Employs background Web Workers to maintain 60 FPS.</p>
+            <button class="btn btn-secondary nav-trigger" data-tab="hash-cracker-tab">Launch Cracker</button>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <h3>Symmetric Cipher</h3>
+              <i class="fa-solid fa-lock text-emerald"></i>
+            </div>
+            <p>Encrypt and decrypt files or raw text bi-directionally using AES-256. Perfect for creating secure files and decoding secret payloads.</p>
+            <button class="btn btn-secondary nav-trigger" data-tab="symmetric-cipher-tab">Access Ciphers</button>
+          </div>
+        </div>
+
+        <div class="edu-section">
+          <h2>Understanding Hashing vs. Encryption</h2>
+          <div class="edu-grid">
+            <div class="edu-card">
+              <div class="edu-icon"><i class="fa-solid fa-route"></i></div>
+              <h3>Hashing (One-Way)</h3>
+              <p>Hashing transforms inputs into a fixed-size string. It is mathematically impossible to invert ("decrypt"). Its purpose is integrity verification and password safety. The only way to reverse a hash is to search for a matching input via brute-force or precomputed dictionaries.</p>
+            </div>
+            <div class="edu-card">
+              <div class="edu-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+              <h3>Encryption (Two-Way)</h3>
+              <p>Encryption transforms inputs into scrambled ciphertext using a key. Using the same key (symmetric) or a private key (asymmetric), the original plaintext can be perfectly reconstructed. Its purpose is data confidentiality during storage or transit.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HASH GENERATOR TAB -->
+      <section id="hash-generator-tab" class="tab-panel">
+        <div class="panel-header">
+          <h2>Cryptographic Hash Generator</h2>
+          <p class="subtitle">Compute irreversible hash values for texts or binary files locally in your browser.</p>
+        </div>
+
+        <div class="panel-layout">
+          <!-- Left Configuration & Input Panel -->
+          <div class="config-panel">
+            <div class="control-group">
+              <label for="hash-algorithm">Hashing Algorithm</label>
+              <select id="hash-algorithm" class="form-input">
+                <option value="sha256" selected>SHA-256 (Highly Secure)</option>
+                <option value="sha512">SHA-512 (Ultra Secure)</option>
+                <option value="sha384">SHA-384</option>
+                <option value="sha224">SHA-224</option>
+                <option value="sha3-256">SHA-3 (256-bit)</option>
+                <option value="sha3-512">SHA-3 (512-bit)</option>
+                <option value="sha1">SHA-1 (Legacy / Collisions possible)</option>
+                <option value="md5">MD5 (Legacy / Cryptographically Broken)</option>
+              </select>
+            </div>
+
+            <div class="control-group checkbox-group">
+              <label class="checkbox-container">
+                <input type="checkbox" id="enable-hmac">
+                <span class="checkmark"></span>
+                HMAC Mode (Keyed-Hash Message Authentication Code)
+              </label>
+            </div>
+
+            <div class="control-group hidden" id="hmac-key-group">
+              <label for="hmac-key">HMAC Secret Key</label>
+              <input type="text" id="hmac-key" class="form-input" placeholder="Enter secret auth key...">
+            </div>
+
+            <div class="tab-subnav">
+              <button class="subtab-btn active" id="text-hash-subtab">Text Input</button>
+              <button class="subtab-btn" id="file-hash-subtab">File Input</button>
+            </div>
+
+            <!-- Text Input Container -->
+            <div id="text-hash-container" class="subpanel-content active">
+              <div class="control-group">
+                <label for="hash-text-input">Plaintext String</label>
+                <textarea id="hash-text-input" class="form-input text-area" placeholder="Type text here to hash in real-time..."></textarea>
+              </div>
+            </div>
+
+            <!-- File Input Container -->
+            <div id="file-hash-container" class="subpanel-content">
+              <div class="drop-zone" id="hash-drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Drag & Drop a file here or click to select</p>
+                <span class="file-info" id="hash-file-info">No file selected (processed completely locally)</span>
+                <input type="file" id="hash-file-selector" class="hidden-file-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Real-time Output Panel -->
+          <div class="output-panel">
+            <div class="panel-card">
+              <h3>Hash Fingerprint Output</h3>
+              
+              <div class="output-row">
+                <div class="output-header">
+                  <span>HEXADECIMAL</span>
+                  <button class="btn-copy" data-target="hash-output-hex" title="Copy Hex"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <div class="output-box code-font" id="hash-output-hex">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</div>
+              </div>
+
+              <div class="output-row">
+                <div class="output-header">
+                  <span>BASE64</span>
+                  <button class="btn-copy" data-target="hash-output-b64" title="Copy Base64"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <div class="output-box code-font" id="hash-output-b64">47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=</div>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric-item">
+                  <span class="metric-label">Input Size</span>
+                  <span class="metric-val" id="hash-input-size">0 chars</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">Hash Length</span>
+                  <span class="metric-val" id="hash-output-length">64 hex chars (256 bits)</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">Entropy (Input)</span>
+                  <span class="metric-val" id="hash-input-entropy">0.00 bits/char</span>
+                </div>
+              </div>
+
+              <div class="output-actions">
+                <button class="btn btn-primary" id="download-hash-btn"><i class="fa-solid fa-download"></i> Save Hash File</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HASH CRACKER TAB -->
+      <section id="hash-cracker-tab" class="tab-panel">
+        <div class="panel-header">
+          <h2>Cryptographic Hash Decrypter & Cracker</h2>
+          <p class="subtitle">Attempt to recover the original text from a hash using dictionary lookup or brute-force search.</p>
+        </div>
+
+        <div class="panel-layout">
+          <!-- Left Setup Panel -->
+          <div class="config-panel">
+            <div class="control-group">
+              <label for="crack-hash-input">Target Hash to Crack</label>
+              <input type="text" id="crack-hash-input" class="form-input code-font" placeholder="Enter hash value (e.g. 5d41402abc4b2a76b9719d911017c592)...">
+            </div>
+
+            <div class="control-group">
+              <label for="crack-algorithm">Assumed Algorithm</label>
+              <select id="crack-algorithm" class="form-input">
+                <option value="md5" selected>MD5 (Fast crackable)</option>
+                <option value="sha1">SHA-1 (Vulnerable)</option>
+                <option value="sha256">SHA-256 (Slow/Hard)</option>
+                <option value="sha512">SHA-512 (Very Slow)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="crack-method">Attack Methodology</label>
+              <select id="crack-method" class="form-input">
+                <option value="dictionary" selected>Dictionary Attack (Recommended)</option>
+                <option value="bruteforce">Brute-Force Search</option>
+              </select>
+            </div>
+
+            <!-- Dictionary Attack Options -->
+            <div id="dict-options-container" class="attack-suboptions active">
+              <div class="control-group">
+                <label>Dictionary Source</label>
+                <div class="radio-group">
+                  <label class="radio-container">
+                    <input type="radio" name="dict-source" value="default" checked>
+                    <span class="radio-mark"></span>
+                    Default Wordlist (Top 100 Common Passwords)
+                  </label>
+                  <label class="radio-container">
+                    <input type="radio" name="dict-source" value="custom">
+                    <span class="radio-mark"></span>
+                    Custom Dictionary List
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-group hidden" id="custom-dict-group">
+                <label for="custom-dict-input">Pasted Wordlist (One word per line)</label>
+                <textarea id="custom-dict-input" class="form-input text-area small-text-area" placeholder="admin&#10;password&#10;hello123&#10;secret"></textarea>
+              </div>
+            </div>
+
+            <!-- Brute Force Options -->
+            <div id="brute-options-container" class="attack-suboptions">
+              <div class="control-group">
+                <label>Character Set (Charset)</label>
+                <div class="checkbox-grid">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="charset-nums" checked>
+                    <span class="checkmark"></span>
+                    Numbers (0-9)
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="charset-lower" checked>
+                    <span class="checkmark"></span>
+                    Lowercase (a-z)
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="charset-upper">
+                    <span class="checkmark"></span>
+                    Uppercase (A-Z)
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="charset-special">
+                    <span class="checkmark"></span>
+                    Special Symbols
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="brute-max-len">Maximum Password Length (1-6 recommended for speed)</label>
+                <input type="number" id="brute-max-len" class="form-input" min="1" max="10" value="4">
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-primary btn-block" id="start-crack-btn"><i class="fa-solid fa-play"></i> Run Attack</button>
+              <button class="btn btn-danger btn-block hidden" id="stop-crack-btn"><i class="fa-solid fa-stop"></i> Abort Attack</button>
+            </div>
+          </div>
+
+          <!-- Right Real-time Monitor Panel -->
+          <div class="output-panel">
+            <div class="panel-card monitor-card">
+              <h3>Attack Monitor</h3>
+              
+              <div class="monitor-display">
+                <div class="status-indicator">
+                  <span class="status-dot pulse-idle" id="cracker-status-dot"></span>
+                  <span class="status-text" id="cracker-status-text">SYSTEM STANDBY</span>
+                </div>
+                
+                <!-- Hacking Scanner Simulation -->
+                <div class="scanner-screen">
+                  <div class="scan-line hidden" id="scanner-scan-line"></div>
+                  <div class="matrix-output code-font" id="matrix-display">
+                    [SYSTEM READY]<br>
+                    Waiting for hash parameters...
+                  </div>
+                </div>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat-box">
+                  <span class="stat-lbl">Hashes Evaluated</span>
+                  <span class="stat-val" id="crack-stat-checked">0</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Speed</span>
+                  <span class="stat-val" id="crack-stat-speed">0 H/s</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-lbl">Elapsed Time</span>
+                  <span class="stat-val" id="crack-stat-time">0.0s</span>
+                </div>
+              </div>
+
+              <!-- Successful Result Panel -->
+              <div class="crack-result-panel hidden" id="crack-result-panel">
+                <div class="result-alert success-alert">
+                  <div class="alert-icon"><i class="fa-solid fa-unlock-keyhole"></i></div>
+                  <div class="alert-content">
+                    <h4>Hash Successfully Decrypted!</h4>
+                    <p>The original plaintext matching the hash was found.</p>
+                  </div>
+                </div>
+                
+                <div class="output-row">
+                  <div class="output-header">
+                    <span>RECOVERED PLAINTEXT</span>
+                    <button class="btn-copy" data-target="recovered-plaintext" title="Copy Plaintext"><i class="fa-regular fa-copy"></i></button>
+                  </div>
+                  <div class="output-box code-font highlighted-result" id="recovered-plaintext">-</div>
+                </div>
+              </div>
+              
+              <!-- Failure Result Panel -->
+              <div class="crack-result-panel hidden" id="crack-fail-panel">
+                <div class="result-alert fail-alert">
+                  <div class="alert-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                  <div class="alert-content">
+                    <h4>Search Space Exhausted</h4>
+                    <p>No matching candidate was found. Try a different charset, higher length, or larger dictionary.</p>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SYMMETRIC CIPHER TAB -->
+      <section id="symmetric-cipher-tab" class="tab-panel">
+        <div class="panel-header">
+          <h2>Symmetric Cipher Engine (AES-256)</h2>
+          <p class="subtitle">Two-way cryptographic encryptor and decryptor for secure messages and files using custom passwords.</p>
+        </div>
+
+        <div class="panel-layout">
+          <!-- Left Cipher Setup -->
+          <div class="config-panel">
+            <div class="control-group">
+              <label for="cipher-algorithm">Cipher Algorithm</label>
+              <select id="cipher-algorithm" class="form-input">
+                <option value="aes" selected>AES-256 (Advanced Encryption Standard)</option>
+                <option value="tripledes">Triple DES (Legacy Cipher)</option>
+                <option value="rabbit">Rabbit (Fast Stream Cipher)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>Operation Mode</label>
+              <div class="toggle-switch-container">
+                <button class="toggle-mode-btn active" id="cipher-mode-encrypt">Encrypt</button>
+                <button class="toggle-mode-btn" id="cipher-mode-decrypt">Decrypt</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="cipher-password">Passphrase / Secret Key</label>
+              <div class="password-input-wrapper">
+                <input type="password" id="cipher-password" class="form-input" placeholder="Enter secure password...">
+                <button class="toggle-password-visibility" id="toggle-pw-visibility">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+              <div class="pw-strength-bar-container">
+                <div class="pw-strength-bar" id="pw-strength-bar"></div>
+              </div>
+              <div class="pw-strength-details">
+                <span class="pw-strength-text" id="pw-strength-text">Password Strength: None</span>
+                <span class="pw-entropy-text" id="pw-entropy-text">Entropy: 0 bits</span>
+              </div>
+            </div>
+
+            <div class="tab-subnav">
+              <button class="subtab-btn active" id="text-cipher-subtab">Text Message</button>
+              <button class="subtab-btn" id="file-cipher-subtab">Binary File</button>
+            </div>
+
+            <!-- Text Cipher Inputs -->
+            <div id="text-cipher-container" class="subpanel-content active">
+              <div class="control-group">
+                <label for="cipher-text-input" id="cipher-input-label">Plaintext to Encrypt</label>
+                <textarea id="cipher-text-input" class="form-input text-area" placeholder="Enter your confidential message here..."></textarea>
+              </div>
+            </div>
+
+            <!-- File Cipher Inputs -->
+            <div id="file-cipher-container" class="subpanel-content">
+              <div class="drop-zone" id="cipher-drop-zone">
+                <i class="fa-solid fa-file-shield"></i>
+                <p id="file-cipher-instruction">Drag & Drop file to encrypt or click</p>
+                <span class="file-info" id="cipher-file-info">No file selected</span>
+                <input type="file" id="cipher-file-selector" class="hidden-file-input">
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-primary btn-block" id="run-cipher-btn"><i class="fa-solid fa-lock"></i> Encrypt Content</button>
+            </div>
+          </div>
+
+          <!-- Right Output Display -->
+          <div class="output-panel">
+            <div class="panel-card">
+              <h3 id="cipher-output-title">Encrypted Ciphertext Output</h3>
+              
+              <!-- Text Output -->
+              <div id="text-cipher-output-container">
+                <div class="output-row">
+                  <div class="output-header">
+                    <span id="cipher-output-format-lbl">BASE64 ENCODED CIPHERTEXT</span>
+                    <button class="btn-copy" data-target="cipher-output-box" title="Copy Output"><i class="fa-regular fa-copy"></i></button>
+                  </div>
+                  <textarea class="output-box code-font textarea-output" id="cipher-output-box" readonly placeholder="Encrypted payload will appear here..."></textarea>
+                </div>
+              </div>
+
+              <!-- File Output -->
+              <div id="file-cipher-output-container" class="hidden">
+                <div class="file-success-card">
+                  <div class="file-success-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                  <h4 id="file-status-header">File Encrypted Successfully!</h4>
+                  <p id="file-status-desc">Your file has been secure-packed in memory. Download the file below.</p>
+                  <button class="btn btn-primary" id="download-cipher-file-btn"><i class="fa-solid fa-download"></i> Save Encrypted File</button>
+                </div>
+              </div>
+
+              <div class="security-disclaimer">
+                <i class="fa-solid fa-triangle-exclamation text-amber"></i>
+                <span><strong>Security Note:</strong> All operations occur locally in memory. Your password and data are never sent to any server. Keep your passwords safe; lost symmetric passwords cannot be recovered.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
